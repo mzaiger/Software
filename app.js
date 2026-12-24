@@ -22,7 +22,7 @@ const fmtNum = n => Number(n).toLocaleString('en-US');
 const fmtDate = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' }) : '—';
 const span = m => `${m} month${m === 1 ? '' : 's'}`;
 // Favicon shown inside the link buttons (class "ico" keeps it out of the broken-image handler below)
-const favIco = d => `<img class="ico" src="https://www.google.com/s2/favicons?domain=${esc(d)}&sz=64" alt="" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+const favIco = (d, src) => `<img class="ico" src="${src || `https://www.google.com/s2/favicons?domain=${esc(d)}&sz=64`}" alt="" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
 // Google Play search for an item's title (shown on App Store items only)
 const playUrl = it => `https://play.google.com/store/search?q=${encodeURIComponent(it.title || '')}&c=apps`;
 const playBtn = (it, cls, label) => `<a class="${cls}" href="${esc(playUrl(it))}" target="_blank" rel="noopener noreferrer" title="Search Google Play">${favIco('play.google.com')}${label} <span>↗</span></a>`;
