@@ -6,7 +6,7 @@ const SOURCES = [
     metric: it => `<b>🎮 ${fmtNum(it.metric)}</b> playing`, rowMetric: it => `🎮 ${fmtNum(it.metric)} playing`, open:'Open on Steam', short:'Steam', empty:'games' },
   { k:'itunes', l:'App Store', imgClass:'itunes', domain:'apps.apple.com', hint:'Position in Apple’s Top Free Apps chart among apps released in the last 12 months',
     metric: it => `<b>Apple #${it.metric}</b> chart`, rowMetric: it => `Apple #${it.metric}`, open:'Open on App Store', short:'App Store', empty:'apps', play:true },
-  { k:'console', l:'Console', imgClass:'console', domain:'www.igdb.com', hint:'Popularity among console games not on Steam, per IGDB users',
+  { k:'console', l:'Console', imgClass:'console', domain:'igdb.com', icon:'https://igdb.com/favicon.ico', hint:'Popularity among console games not on Steam, per IGDB users',
     metric: it => `<b>${esc(igdbScore(it))}</b>`, rowMetric: it => igdbScore(it), open:'Open on IGDB', short:'IGDB', empty:'games' },
 ];
 const igdbScore = it => it.votes ? `★ ${it.rating}/100 · ${fmtNum(it.votes)} vote${it.votes === 1 ? '' : 's'}` : 'No votes yet';
