@@ -29,6 +29,8 @@ jobs:
       - name: Pull GitHub, Steam and iTunes rankings
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # built in to Actions, only raises the GitHub rate limit
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}         # for IGDB (Console tab)
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: python software.py all
 
       - name: Commit data
