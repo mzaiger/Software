@@ -336,7 +336,7 @@ def fetch_console():
             break
     ids, found = list(score), []
     for i in range(0, len(ids), 500):
-        found += igdb("games", "fields name,summary,url,first_release_date,cover.image_id,platforms,"
+        found += igdb("games", "fields name,summary,url,rating,rating_count,first_release_date,cover.image_id,platforms,"
                                "external_games.external_game_source; "
                                f"where id = ({','.join(map(str, ids[i:i + 500]))}) "
                                f"& platforms = ({','.join(map(str, CONSOLES))}) & version_parent = null; limit 500;")
@@ -358,6 +358,8 @@ def fetch_console():
             "date": date,
             "url": g.get("url", ""),
             "metric": " · ".join(CONSOLES[p] for p in g.get("platforms", []) if p in CONSOLES),
+            "rating": round(g["rating"]) if g.get("rating_count") else None,     # IGDB user rating, 0-100
+            "votes": g.get("rating_count", 0),
             "ranks": {},
         })
     if not games:

@@ -7,8 +7,10 @@ const SOURCES = [
   { k:'itunes', l:'App Store', imgClass:'itunes', domain:'apps.apple.com', hint:'Position in Apple’s Top Free Apps chart among apps released in the last 12 months',
     metric: it => `<b>Apple #${it.metric}</b> chart`, rowMetric: it => `Apple #${it.metric}`, open:'Open on App Store', short:'App Store', empty:'apps', play:true },
   { k:'console', l:'Console', imgClass:'console', domain:'igdb.com', hint:'Popularity among console games not on Steam, per IGDB users',
-    metric: it => `<b>${esc(it.metric)}</b>`, rowMetric: it => it.metric, open:'Open on IGDB', short:'IGDB', empty:'games' },
+    metric: it => `${IGDB_ICO}<b>${esc(igdbScore(it))}</b>`, rowMetric: it => igdbScore(it), open:'Open on IGDB', short:'IGDB', empty:'games' },
 ];
+const IGDB_ICO = `<img class="ico igdb-ico" src="https://www.google.com/s2/favicons?domain=igdb.com&sz=64" alt="IGDB" width="14" height="14" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+const igdbScore = it => it.votes ? `${it.rating}/100 · ${fmtNum(it.votes)} vote${it.votes === 1 ? '' : 's'}` : 'No votes yet';
 const MONTHS = [1, 2, 3, 6, 12, 0];   // 0 = All
 const rankTip = () => months ? 'Rank in the top 100 of the last 12 months' : 'Rank in the all-time top 100';
 const $ = id => document.getElementById(id);
@@ -66,6 +68,7 @@ function tileHtml(it, S) {
     </div>
     <div class="body">
       <p class="title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title)}</p>
+      ${S.k === 'console' ? `<p class="plats">${esc(it.metric)}</p>` : ''}
       <p class="desc${open ? '' : ' clamp'}">${esc(it.desc || 'No description provided.')}</p>
       <button class="more" type="button" data-more="${esc(key)}"${open ? '' : ' hidden'}>${open ? 'See less' : 'See more'}</button>
       <div class="links">${url ? `<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain)}${esc(S.open)} <span>↗</span></a>` : ''}${S.play ? playBtn(it, 'open-link', 'Search Google Play') : ''}</div>
@@ -80,10 +83,10 @@ function rowHtml(it, S) {
     <label class="row-fav" title="Favorite"><input type="checkbox" class="fav-input" data-key="${esc(key)}" ${favs.has(key) ? 'checked' : ''}><span class="fav-star">★</span></label>
     <div class="row-thumb">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(S.open)}">${thumb(it)}</a>` : thumb(it)}</div>
     <span class="row-rank" title="${esc(rankTip())}">${it.rank ? '#' + it.rank : '—'}</span>
-    <span class="row-title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title)}</span>
+    <span class="row-title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title)}${S.k === 'console' ? `<small class="plats">${esc(it.metric)}</small>` : ''}</span>
     <span class="row-desc">${esc(it.desc || '—')}</span>
     <span class="row-date">${esc(fmtDate(it.date))}</span>
-    <span class="row-metric">${esc(S.rowMetric(it))}</span>
+    <span class="row-metric">${S.k === 'console' ? IGDB_ICO : ''}${esc(S.rowMetric(it))}</span>
     <span class="row-links">${url ? `<a class="row-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain)}${esc(S.short)} <span>↗</span></a>` : '<span class="row-date">—</span>'}${S.play ? playBtn(it, 'row-link', 'Play') : ''}</span>
   </div>`;
 }
@@ -115,7 +118,7 @@ async function render() {
   const favList = favEntries(items);
   lookup = new Map([...favList, ...list].map(it => [favKey(it), it]));
   $('count').textContent = `${list.length} ${S.empty} ${months ? `launched in the last ${span(months)}` : 'of all time'} · ranked by ${S.hint.split(' among')[0].toLowerCase()}`;
-  const metricName = d && d.metric === 'stars' ? 'Stars' : d && d.metric === 'most played' ? 'Most Played' : d && d.metric === 'platforms' ? 'Platforms' : 'Apple Ranking';
+  const metricName = d && d.metric === 'stars' ? 'Stars' : d && d.metric === 'most played' ? 'Most Played' : S.k === 'console' ? 'Rating' : 'Apple Ranking';
   const emptyMsg = `<div class="empty" style="grid-column:1 / -1;">${!d ? 'No data yet.' : 'Nothing in this window.'}</div>`;
   const head = n => `<div class="fav-box-header"><span class="fav-box-title">★ Favorites<span class="fav-box-count">(${n})</span></span><button class="clear-btn" type="button" data-clear>Clear</button></div>`;
   if (layout === 'rows') {
