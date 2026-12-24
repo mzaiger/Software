@@ -47,7 +47,6 @@
   .thumb-wrap { position:relative; aspect-ratio:1/1; background:var(--panel); overflow:hidden; }
   .thumb-wrap.steam { aspect-ratio:460/215; }
   .thumb-wrap.console { aspect-ratio:3/4; }
-  .ico.igdb-ico{ width:14px; height:14px; border-radius:3px; display:inline-block; vertical-align:-2px; margin-right:5px; }
   .meta{ flex-wrap:wrap; }
   .plats{ display:block; margin:0; font-weight:400; font-size:11px; opacity:.65; }
   .thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; }

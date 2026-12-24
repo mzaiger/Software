@@ -6,11 +6,10 @@ const SOURCES = [
     metric: it => `<b>🎮 ${fmtNum(it.metric)}</b> playing`, rowMetric: it => `🎮 ${fmtNum(it.metric)} playing`, open:'Open on Steam', short:'Steam', empty:'games' },
   { k:'itunes', l:'App Store', imgClass:'itunes', domain:'apps.apple.com', hint:'Position in Apple’s Top Free Apps chart among apps released in the last 12 months',
     metric: it => `<b>Apple #${it.metric}</b> chart`, rowMetric: it => `Apple #${it.metric}`, open:'Open on App Store', short:'App Store', empty:'apps', play:true },
-  { k:'console', l:'Console', imgClass:'console', domain:'igdb.com', hint:'Popularity among console games not on Steam, per IGDB users',
-    metric: it => `${IGDB_ICO}<b>${esc(igdbScore(it))}</b>`, rowMetric: it => igdbScore(it), open:'Open on IGDB', short:'IGDB', empty:'games' },
+  { k:'console', l:'Console', imgClass:'console', domain:'www.igdb.com', hint:'Popularity among console games not on Steam, per IGDB users',
+    metric: it => `<b>${esc(igdbScore(it))}</b>`, rowMetric: it => igdbScore(it), open:'Open on IGDB', short:'IGDB', empty:'games' },
 ];
-const IGDB_ICO = `<img class="ico igdb-ico" src="https://www.google.com/s2/favicons?domain=igdb.com&sz=64" alt="IGDB" width="14" height="14" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
-const igdbScore = it => it.votes ? `${it.rating}/100 · ${fmtNum(it.votes)} vote${it.votes === 1 ? '' : 's'}` : 'No votes yet';
+const igdbScore = it => it.votes ? `★ ${it.rating}/100 · ${fmtNum(it.votes)} vote${it.votes === 1 ? '' : 's'}` : 'No votes yet';
 const MONTHS = [1, 2, 3, 6, 12, 0];   // 0 = All
 const rankTip = () => months ? 'Rank in the top 100 of the last 12 months' : 'Rank in the all-time top 100';
 const $ = id => document.getElementById(id);
@@ -86,7 +85,7 @@ function rowHtml(it, S) {
     <span class="row-title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title)}${S.k === 'console' ? `<small class="plats">${esc(it.metric)}</small>` : ''}</span>
     <span class="row-desc">${esc(it.desc || '—')}</span>
     <span class="row-date">${esc(fmtDate(it.date))}</span>
-    <span class="row-metric">${S.k === 'console' ? IGDB_ICO : ''}${esc(S.rowMetric(it))}</span>
+    <span class="row-metric">${esc(S.rowMetric(it))}</span>
     <span class="row-links">${url ? `<a class="row-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain)}${esc(S.short)} <span>↗</span></a>` : '<span class="row-date">—</span>'}${S.play ? playBtn(it, 'row-link', 'Play') : ''}</span>
   </div>`;
 }
