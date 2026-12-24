@@ -13,7 +13,9 @@ For each source the board builds ONE top-100 list for the last 12 months, plus a
   steam   -> data/steam.json    most played right now (Steam's Most Played chart, top 100 only)
   itunes  -> data/itunes.json   Apple top free chart (position)
 
-Usage:  python software.py [all|github|steam|itunes]
+  console -> data/console.json  console games not on Steam, IGDB "Playing" popularity (needs Twitch keys)
+
+Usage:  python software.py [all|github|steam|itunes|console]
 """
 import json
 import os
@@ -299,8 +301,80 @@ def fetch_steam():
     save("steam.json", "steam", "most played", [g for g in games if g["ranks"]])
 
 
+# --------------------------------------------------------------------------- Console (IGDB)
+CONSOLES = {48: "PS4", 167: "PS5", 49: "Xbox One", 169: "Series X|S", 130: "Switch", 508: "Switch 2"}
+
+
+def fetch_console():
+    """Console games with no Steam listing, ranked by IGDB's "Playing" popularity."""
+    cid, secret = os.environ.get("TWITCH_CLIENT_ID"), os.environ.get("TWITCH_CLIENT_SECRET")
+    if not (cid and secret):
+        print("  TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET not set; skipping")
+        return
+    r = requests.post("https://id.twitch.tv/oauth2/token", timeout=30,
+                      data={"client_id": cid, "client_secret": secret, "grant_type": "client_credentials"})
+    if not r.ok:                                  # don't echo the request, it holds the secret
+        raise RuntimeError(f"Twitch login failed: HTTP {r.status_code}")
+    headers = dict(UA, **{"Client-ID": cid, "Authorization": "Bearer " + r.json()["access_token"]})
+
+    def igdb(endpoint, query):
+        for attempt in range(4):
+            time.sleep(0.3 + attempt * 2)         # IGDB allows 4 requests a second
+            r = requests.post(f"https://api.igdb.com/v4/{endpoint}", headers=headers, data=query, timeout=30)
+            if r.status_code != 429 and r.status_code < 500:
+                break
+        r.raise_for_status()
+        return r.json()
+
+    playing = next(t["id"] for t in igdb("popularity_types", "fields name; limit 100;") if t["name"].lower() == "playing")
+    score = {}
+    for offset in range(0, 5000, 500):
+        rows = igdb("popularity_primitives", f"fields game_id,value; where popularity_type = {playing}; "
+                                             f"sort value desc; limit 500; offset {offset};")
+        score.update((x["game_id"], x["value"]) for x in rows)
+        if len(rows) < 500:
+            break
+    ids, found = list(score), []
+    for i in range(0, len(ids), 500):
+        found += igdb("games", "fields name,summary,url,first_release_date,cover.image_id,platforms,"
+                               "external_games.external_game_source; "
+                               f"where id = ({','.join(map(str, ids[i:i + 500]))}) "
+                               f"& platforms = ({','.join(map(str, CONSOLES))}) & version_parent = null; limit 500;")
+
+    today, games = NOW.strftime("%Y-%m-%d"), []
+    for g in sorted(found, key=lambda g: -score[g["id"]]):
+        if any(e.get("external_game_source") == 1 for e in g.get("external_games") or []):     # 1 = Steam
+            continue
+        ts = g.get("first_release_date")
+        date = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d") if ts else ""
+        if date > today:
+            continue
+        img = (g.get("cover") or {}).get("image_id")
+        games.append({
+            "id": str(g["id"]),
+            "title": g.get("name", ""),
+            "desc": clip(g.get("summary")) or "No description provided.",
+            "image": f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{img}.jpg" if img else "",
+            "date": date,
+            "url": g.get("url", ""),
+            "metric": " · ".join(CONSOLES[p] for p in g.get("platforms", []) if p in CONSOLES),
+            "ranks": {},
+        })
+    if not games:
+        raise RuntimeError("IGDB returned no games")
+    for i, g in enumerate(games[:TOP_N], 1):
+        g["ranks"]["0"] = i
+    year = [g for g in games if g["date"] >= cutoff(12)][:TOP_N]
+    for i, g in enumerate(year, 1):
+        for w in WINDOWS:
+            if g["date"] >= cutoff(w):
+                g["ranks"][str(w)] = i
+    print(f"  console all time: {min(len(games), TOP_N)}; 12 months: {len(year)}")
+    save("console.json", "console", "platforms", [g for g in games if g["ranks"]])
+
+
 # --------------------------------------------------------------------------- main
-JOBS = {"github": fetch_github, "steam": fetch_steam, "itunes": fetch_itunes}
+JOBS = {"github": fetch_github, "steam": fetch_steam, "itunes": fetch_itunes, "console": fetch_console}
 
 
 def main():
@@ -309,7 +383,7 @@ def main():
     failed = []
     for n in names:
         if n not in JOBS:
-            sys.exit(f"unknown source {n!r}; use all, github, steam or itunes")
+            sys.exit(f"unknown source {n!r}; use all, github, steam, itunes or console")
         print(f"[{n}]")
         try:
             JOBS[n]()

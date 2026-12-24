@@ -6,6 +6,8 @@ const SOURCES = [
     metric: it => `<b>🎮 ${fmtNum(it.metric)}</b> playing`, rowMetric: it => `🎮 ${fmtNum(it.metric)} playing`, open:'Open on Steam', short:'Steam', empty:'games' },
   { k:'itunes', l:'App Store', imgClass:'itunes', domain:'apps.apple.com', hint:'Position in Apple’s Top Free Apps chart among apps released in the last 12 months',
     metric: it => `<b>Apple #${it.metric}</b> chart`, rowMetric: it => `Apple #${it.metric}`, open:'Open on App Store', short:'App Store', empty:'apps', play:true },
+  { k:'console', l:'Console', imgClass:'console', domain:'igdb.com', hint:'Popularity among console games not on Steam, per IGDB users',
+    metric: it => `<b>${esc(it.metric)}</b>`, rowMetric: it => it.metric, open:'Open on IGDB', short:'IGDB', empty:'games' },
 ];
 const MONTHS = [1, 2, 3, 6, 12, 0];   // 0 = All
 const rankTip = () => months ? 'Rank in the top 100 of the last 12 months' : 'Rank in the all-time top 100';
@@ -113,7 +115,7 @@ async function render() {
   const favList = favEntries(items);
   lookup = new Map([...favList, ...list].map(it => [favKey(it), it]));
   $('count').textContent = `${list.length} ${S.empty} ${months ? `launched in the last ${span(months)}` : 'of all time'} · ranked by ${S.hint.split(' among')[0].toLowerCase()}`;
-  const metricName = d && d.metric === 'stars' ? 'Stars' : d && d.metric === 'most played' ? 'Most Played' : 'Apple Ranking';
+  const metricName = d && d.metric === 'stars' ? 'Stars' : d && d.metric === 'most played' ? 'Most Played' : d && d.metric === 'platforms' ? 'Platforms' : 'Apple Ranking';
   const emptyMsg = `<div class="empty" style="grid-column:1 / -1;">${!d ? 'No data yet.' : 'Nothing in this window.'}</div>`;
   const head = n => `<div class="fav-box-header"><span class="fav-box-title">★ Favorites<span class="fav-box-count">(${n})</span></span><button class="clear-btn" type="button" data-clear>Clear</button></div>`;
   if (layout === 'rows') {
