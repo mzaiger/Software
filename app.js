@@ -70,7 +70,7 @@ function tileHtml(it, S) {
       ${S.k === 'console' ? `<p class="plats">${esc(it.metric)}</p>` : ''}
       <p class="desc${open ? '' : ' clamp'}">${esc(it.desc || 'No description provided.')}</p>
       <button class="more" type="button" data-more="${esc(key)}"${open ? '' : ' hidden'}>${open ? 'See less' : 'See more'}</button>
-      <div class="links">${url ? `<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain)}${esc(S.open)} <span>↗</span></a>` : ''}${S.play ? playBtn(it, 'open-link', 'Search Google Play') : ''}</div>
+      <div class="links">${url ? `<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain, S.icon)}${esc(S.open)} <span>↗</span></a>` : ''}${S.play ? playBtn(it, 'open-link', 'Search Google Play') : ''}</div>
       <div class="meta"><span>${esc(fmtDate(it.date))}</span><span>${S.metric(it)}</span></div>
     </div>
   </article>`;
@@ -86,7 +86,7 @@ function rowHtml(it, S) {
     <span class="row-desc">${esc(it.desc || '—')}</span>
     <span class="row-date">${esc(fmtDate(it.date))}</span>
     <span class="row-metric">${esc(S.rowMetric(it))}</span>
-    <span class="row-links">${url ? `<a class="row-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain)}${esc(S.short)} <span>↗</span></a>` : '<span class="row-date">—</span>'}${S.play ? playBtn(it, 'row-link', 'Play') : ''}</span>
+    <span class="row-links">${url ? `<a class="row-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${favIco(S.domain, S.icon)}${esc(S.short)} <span>↗</span></a>` : '<span class="row-date">—</span>'}${S.play ? playBtn(it, 'row-link', 'Play') : ''}</span>
   </div>`;
 }
 
